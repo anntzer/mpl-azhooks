@@ -13,25 +13,6 @@ except ImportError:
     __version__ = "0+unknown"
 
 
-def small_qt_icons(fig):
-    if any(tp.__module__.startswith(("PyQt", "PySide"))
-           for tp in type(fig.canvas.toolbar).__mro__):
-        from matplotlib.backends.backend_qt import QtCore
-        old_icon_height = fig.canvas.toolbar.iconSize().height()
-        new_icon_wh = 24
-        fig.canvas.toolbar.setIconSize(QtCore.QSize(new_icon_wh, new_icon_wh))
-        win_size = fig.canvas.window().size()
-        win_size.setHeight(win_size.height() - old_icon_height + new_icon_wh)
-        fig.canvas.window().resize(win_size)
-
-
-def black_canvas(fig):
-    if any(tp.__module__.startswith(("PyQt", "PySide"))
-           for tp in type(fig.canvas).__mro__):
-        from matplotlib.backends.backend_qt import QtGui
-        fig.canvas.setPalette(QtGui.QPalette(QtGui.QColor("black")))
-
-
 def _register_context_action(fig, gen_callbacks=None):
     if gen_callbacks is None:
         return functools.partial(register_context_action, fig)
@@ -75,3 +56,22 @@ def context_axes_edit(fig):
     _register_context_action(fig, lambda e: (
         {"Edit Axes": lambda e: figureoptions.figure_edit(e.inaxes, e.canvas.toolbar)}
         if e.inaxes else {}))
+
+
+def small_qt_icons(fig):
+    if any(tp.__module__.startswith(("PyQt", "PySide"))
+           for tp in type(fig.canvas.toolbar).__mro__):
+        from matplotlib.backends.backend_qt import QtCore
+        old_icon_height = fig.canvas.toolbar.iconSize().height()
+        new_icon_wh = 24
+        fig.canvas.toolbar.setIconSize(QtCore.QSize(new_icon_wh, new_icon_wh))
+        win_size = fig.canvas.window().size()
+        win_size.setHeight(win_size.height() - old_icon_height + new_icon_wh)
+        fig.canvas.window().resize(win_size)
+
+
+def black_canvas(fig):
+    if any(tp.__module__.startswith(("PyQt", "PySide"))
+           for tp in type(fig.canvas).__mro__):
+        from matplotlib.backends.backend_qt import QtGui
+        fig.canvas.setPalette(QtGui.QPalette(QtGui.QColor("black")))
